@@ -1612,8 +1612,9 @@ class ConnectionArrow(QGraphicsPathItem):
 
         # Draw guide lines between handle and endpoint
         self._update_pen()
-        
-        # Обновляем позиции якорь-хендлов
+
+        # Обновляем позиции якорь-хендлов (здесь, а не в paint(), 
+        # чтобы избежать бесконечного цикла перерисовки)
         self._update_anchor_handles()
 
     def _rebuild_path_with_anchors(self):
@@ -1811,9 +1812,6 @@ class ConnectionArrow(QGraphicsPathItem):
             super().paint(painter, option, widget)
 
         self._draw_arrowheads(painter)
-
-        # Синхронизируем позиции якорь-хендлов с текущим путём
-        self._update_anchor_handles()
 
         # Draw handle guide lines when selected
         if self.isSelected() and self.from_node and self.to_node:
@@ -2042,7 +2040,7 @@ class ConnectionArrow(QGraphicsPathItem):
                 path = self.path()
                 if not path.isEmpty():
                     t = self._anchors[i]
-                    pt = path.pointAtPercent(t * 100)
+                    pt = path.pointAtPercent(t)
                     handle.setPos(pt)
 
     def contextMenuEvent(self, e):
@@ -2402,13 +2400,17 @@ class CanvasScene(QGraphicsScene):
             self._anim_timer.start()
 
     def _tick_animations(self):
-        has_animated = False
-        for arrow in self._arrows.values():
-            if arrow._animated:
-                arrow.tick_animation(2.5)
-                has_animated = True
-        if not has_animated and self._anim_timer:
-            self._anim_timer.stop()
+        try:
+            has_animated = False
+            for arrow in self._arrows.values():
+                if arrow._animated:
+                    arrow.tick_animation(2.5)
+                    has_animated = True
+            if not has_animated and self._anim_timer:
+                self._anim_timer.stop()
+        except KeyboardInterrupt:
+            if self._anim_timer:
+                self._anim_timer.stop()
 
     # ── Connection drag ──────────────────────────────────────────
 

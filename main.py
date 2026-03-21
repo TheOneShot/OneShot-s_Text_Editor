@@ -2889,8 +2889,19 @@ def count_total():
     return total_lines, total_chars, total_nospace, total_words, report
 
 if __name__ == "__main__":
+    import signal
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
+    
+    # ── Python 3.13 fix: корректная обработка Ctrl+C / KeyboardInterrupt ──
+    # Разрешаем Python обрабатывать SIGINT через Qt-таймер
+    signal.signal(signal.SIGINT, lambda *_: app.quit())
+
+    _signal_timer = QTimer()
+    _signal_timer.setInterval(200)          # каждые 200 мс Python проверяет сигналы
+    _signal_timer.timeout.connect(lambda: None)
+    _signal_timer.start()
+    # ──────────────────────────────────────────────────────────────────────
 
     # Сообщаем об ошибках импорта если были
     if _import_error:
