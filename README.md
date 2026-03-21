@@ -306,4 +306,4 @@ graph TD
 
 ---
 
-*OneShot's Text Editor — made with ❤️
+*OneShot's Text Editor — made with ❤️*
