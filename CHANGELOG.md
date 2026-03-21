@@ -1,16 +1,27 @@
+# CHANGELOG.md
+
+## [1.0.3] - 21.03.2026
+### Fixed
+- errors in CHANGELOG.md
+### Changed
+- some structure in CHANGELOG.md
+- subsequent commits will be in English
+### Added
+- the changelog is now split into CHANGELOG.md and CHANGELOG_RU.md
+
 ## [1.0.2] - 2026-03-21
-### Добавленно
+### Added
 - CHANGELOG.md
-### Изменено
-- небольшая корректировка в README.md
+### Changed
+- minor adjustment in README.md
 
 ## [1.0.1] - 2026-03-21
-### Исправлено
-- Совместимость с Python 3.13 и PyQt6
-### Изменено
-- Обновлены зависимости в requirements.txt
-- Добавлена и уточнена документация в README
+### Fixed
+- compatibility with Python 3.13 and PyQt6
+### Changed
+- updated dependencies in requirements.txt
+- added and clarified documentation in README
 
-## [1.0.0]/[Initial commit] - 2026-03-21
-### Релиз
-- запушен проект на гитхаб
+## [1.0.0] - 2026-03-21
+### Release
+- project pushed to GitHub (Initial commit)
