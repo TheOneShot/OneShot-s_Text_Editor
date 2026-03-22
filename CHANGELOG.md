@@ -1,12 +1,16 @@
 # CHANGELOG.md
 
-## [1.0.4] - 22.03.2026
+### [1.0.4.1] - 2026-03-22
+### Fixed
+- CHANGELOG.md and CHANGELOG_RU.md: date format inconsistency
+
+## [1.0.4] - 2026-03-22
 ### Fixed
 - floating_notes: Wayland compatibility
 ### Added
 - main.py: system detection, window creation logic for Wayland
 
-## [1.0.3] - 21.03.2026
+## [1.0.3] - 2026-03-21
 ### Fixed
 - errors in CHANGELOG.md
 ### Changed
