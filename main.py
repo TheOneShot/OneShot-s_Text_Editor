@@ -219,7 +219,7 @@ class MainEditor(QMainWindow):
         if hasattr(self, 'gui_manager'):
             # Небольшая задержка для гарантии, что все виджеты созданы
             QTimer.singleShot(100, self.gui_manager._setup_splitter_tracking)
-            
+
     # ═════════════════════════════════════════════════════════════════
     # Инициализация / Initialization
     # ═════════════════════════════════════════════════════════════════
@@ -2889,19 +2889,25 @@ def count_total():
     return total_lines, total_chars, total_nospace, total_words, report
 
 if __name__ == "__main__":
-    import signal
+    # ── Определение платформы ──────────────────────────────────────
+    _on_windows = sys.platform == 'win32'
+    _on_linux   = sys.platform == 'linux'
+    _is_wayland = _on_linux and (
+        os.environ.get('XDG_SESSION_TYPE', '').lower() == 'wayland'
+        or bool(os.environ.get('WAYLAND_DISPLAY'))
+    )
+    if _is_wayland:
+        # Явно указываем нативный Wayland-бэкенд Qt
+        os.environ.setdefault('QT_QPA_PLATFORM', 'wayland')
+
+    _platform_str = 'Windows' if _on_windows else 'Linux'
+    if _is_wayland:
+        _platform_str += ' / Wayland'
+    elif _on_linux:
+        _platform_str += ' / X11'
+
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
-    
-    # ── Python 3.13 fix: корректная обработка Ctrl+C / KeyboardInterrupt ──
-    # Разрешаем Python обрабатывать SIGINT через Qt-таймер
-    signal.signal(signal.SIGINT, lambda *_: app.quit())
-
-    _signal_timer = QTimer()
-    _signal_timer.setInterval(200)          # каждые 200 мс Python проверяет сигналы
-    _signal_timer.timeout.connect(lambda: None)
-    _signal_timer.start()
-    # ──────────────────────────────────────────────────────────────────────
 
     # Сообщаем об ошибках импорта если были
     if _import_error:
@@ -2930,6 +2936,7 @@ if __name__ == "__main__":
           f"слов: {total_words:>6}")
     print("=" * W)
     print(f"✓ Темы доступно:  {len(THEMES)}")
+    print(f"✓ Платформа:      {_platform_str}")
     print(f"✓ Timeline:       {'Да' if TIMELINE_AVAILABLE else 'Нет'}")
     print(f"✓ DOCX:           {'Да' if DOCX_AVAILABLE else 'Нет'}")
     print(f"✓ HTML2Text:      {'Да' if HTML2TEXT_AVAILABLE else 'Нет'}")

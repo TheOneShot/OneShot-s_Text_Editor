@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## [1.0.4] - 22.03.2026
+### Fixed
+- floating_notes: Wayland compatibility
+### Added
+- main.py: system detection, window creation logic for Wayland
+
 ## [1.0.3] - 21.03.2026
 ### Fixed
 - errors in CHANGELOG.md
