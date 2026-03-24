@@ -24,8 +24,9 @@ from PyQt6.QtWidgets import (
     QListWidgetItem, QFileDialog, QMessageBox, QMenu, QApplication,
     QSizePolicy, QScrollArea, QFrame, QSplitter, QTextEdit
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QSettings, QPoint, QSize, QRect
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QSettings, QPoint, QSize, QRect, QPropertyAnimation
 from PyQt6.QtGui import QIcon, QColor, QFont, QCursor, QPalette
+from PyQt6.QtWidgets import QGraphicsOpacityEffect
 
 try:
     from themes import THEMES
@@ -296,6 +297,13 @@ class FloatingNotesWidget(QWidget):
         self._load_notes()
         self._load_state()
         self._apply_theme()
+
+        # Плавное появление
+        self._opacity_effect = QGraphicsOpacityEffect(self)
+        self._opacity_effect.setOpacity(1.0)
+        self.setGraphicsEffect(self._opacity_effect)
+        self._fade_anim = QPropertyAnimation(self._opacity_effect, b"opacity", self)
+        self._fade_anim.setDuration(160)
         
     def _setup_ui(self):
         """Создание интерфейса плавающего окна"""
@@ -591,6 +599,14 @@ class FloatingNotesWidget(QWidget):
         
         self._save_state()
     
+    def show(self):
+        """Показать окно с плавным появлением"""
+        self._opacity_effect.setOpacity(0.0)
+        super().show()
+        self._fade_anim.setStartValue(0.0)
+        self._fade_anim.setEndValue(1.0)
+        self._fade_anim.start()
+
     def _hide_window(self):
         """Скрыть окно"""
         self.hide()
@@ -762,25 +778,25 @@ class FloatingNotesWidget(QWidget):
         screen = QApplication.primaryScreen()
         screen_geometry = screen.geometry()
         
-        # Вычислить позицию
-        x = button_pos.x() - self.width() + 40
-        y = button_pos.y() - self.height()
+        # Появляемся справа от кнопки, выровнены по её верхнему краю
+        x = button_pos.x() + 8
+        y = button_pos.y()
+        
+        # Проверить выход за правый край — сдвинуть влево
+        if x + self.width() > screen_geometry.right():
+            x = button_pos.x() - self.width() - 8
         
         # Проверить выход за левый край
         if x < screen_geometry.left():
             x = screen_geometry.left() + 10
         
-        # Проверить выход за правый край
-        if x + self.width() > screen_geometry.right():
-            x = screen_geometry.right() - self.width() - 10
+        # Проверить выход за нижний край
+        if y + self.height() > screen_geometry.bottom():
+            y = screen_geometry.bottom() - self.height() - 10
         
         # Проверить выход за верхний край
         if y < screen_geometry.top():
             y = screen_geometry.top() + 10
-        
-        # Проверить выход за нижний край
-        if y + self.height() > screen_geometry.bottom():
-            y = screen_geometry.bottom() - self.height() - 10
         
         return QPoint(x, y)
 
@@ -826,15 +842,16 @@ class NotesActivityButton(QPushButton):
         
         if _is_wayland():
             # Виджет дочерний — позиционируем в координатах главного окна.
-            # mapToGlobal + mapFromGlobal переводит глобальные экранные
-            # координаты кнопки в локальные координаты main_window.
             button_global = self.mapToGlobal(self.rect().topRight())
             pos_in_main = self.main_window.mapFromGlobal(button_global)
             fw = self.floating_widget
-            x = pos_in_main.x() - fw.width() + 40
-            y = pos_in_main.y() - fw.height()
-            # Не выходить за границы главного окна
-            x = max(0, min(x, self.main_window.width()  - fw.width()))
+            # Справа от кнопки, выровнены по верхнему краю
+            x = pos_in_main.x() + 8
+            y = pos_in_main.y()
+            # Не выходить за границы главного окна; если справа нет места — слева
+            if x + fw.width() > self.main_window.width():
+                x = pos_in_main.x() - fw.width() - 8
+            x = max(0, x)
             y = max(0, min(y, self.main_window.height() - fw.height()))
             fw.move(x, y)
         else:

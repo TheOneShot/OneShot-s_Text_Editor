@@ -1,6 +1,13 @@
 # CHANGELOG.md
+# major.minor.patch
 
-### [1.0.4.1] - 2026-03-22
+## [1.0.6] - 2026-03-24
+### Changed
+- floating_notes: positioning of the non-modal window
+- CHANGELOG.md and CHANGELOG_RU.md: version format (three digits: "major.minor.patch")
+- run_dubug.bat: now the script launches .venv instead of Python and pip from PATH, and also deactivates .venv
+
+### [1.0.5] - 2026-03-22
 ### Fixed
 - CHANGELOG.md and CHANGELOG_RU.md: date format inconsistency
 
