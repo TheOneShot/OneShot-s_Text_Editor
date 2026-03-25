@@ -1,6 +1,10 @@
 # CHANGELOG.md
 # major.minor.patch
 
+## [1.1.1] - 2026-03-25
+### Fixed
+- `.conf/` and `.logs/` directories are now included in the repository
+
 ## [1.1.0] - 2026-03-25
 ### Added
 - `.conf/` directory for the configuration file: `.markdown_editor_config.json`
