@@ -140,8 +140,8 @@ _CHANGE_INDICATOR_DEFAULT = ('#E5A050', '#4EC94E')
 
 # Импорт тем и шаблонов
 try:
-    from themes import THEMES, SELECTION_COLORS
-    from templates import HELP_HTML, MERMAID_HELP_HTML, LATEX_HELP_HTML
+    from gui_modules.themes import THEMES, SELECTION_COLORS
+    from gui_modules.templates import HELP_HTML, MERMAID_HELP_HTML, LATEX_HELP_HTML
     from render_logic import get_full_html_template
     print("✓ Темы и шаблоны загружены успешно")
 except ImportError as e:

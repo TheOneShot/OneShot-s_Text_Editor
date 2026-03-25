@@ -37,10 +37,10 @@ if current_dir not in sys.path:
 # ── Импорт тем и шаблонов / Import themes and templates ──
 with _SuppressOutput():
     try:
-        from themes import THEMES, SELECTION_COLORS, generate_chaos_ultra_qss
-        from templates import *
+        from gui_modules.themes import THEMES, SELECTION_COLORS, generate_chaos_ultra_qss
+        from gui_modules.templates import *
         from render_logic import get_full_html_template
-        from gui import GUIManager
+        from gui_modules.gui import GUIManager
         from modules.advanced_editor import *
         from modules.help_dialog import show_help_dialog
         from modules.settings import SettingsDialog
@@ -177,7 +177,7 @@ class FilteredWebPage(QWebEnginePage):
         super().javaScriptConsoleMessage(level, message, line_number, source_id)
 
 
-from file_explorer import SortedTreeWidgetItem, ExplorerTree, FilePanel
+from gui_modules.file_explorer import SortedTreeWidgetItem, ExplorerTree, FilePanel
 
 # ═════════════════════════════════════════════════════════════════
 # Главный редактор / Main editor window
@@ -225,12 +225,15 @@ class MainEditor(QMainWindow):
     # ═════════════════════════════════════════════════════════════════
     def _init_variables(self):
         """Инициализация переменных состояния"""
-        self.config_file = Path.home() / '.markdown_editor_config.json'
+        conf_dir = Path(current_dir) / '.conf'
+        conf_dir.mkdir(exist_ok=True)
+        self.config_file = conf_dir / '.markdown_editor_config.json'
         self.settings = self.load_settings()
         self.mode = self.settings.get('mode', 'markdown')
         self.current_theme = self.settings.get('theme', 'dark')
         self.recent_files = [f for f in self.settings.get('recent_files', []) if os.path.exists(f)]
-        self.current_directory = self.settings.get('current_directory', str(Path.home()))
+        _config_exists = self.config_file.exists()
+        self.current_directory = self.settings.get('current_directory', '') if _config_exists else ''
         self.font_size = self.settings.get('font_size', 11)
         self.autosave_interval = self.settings.get('autosave_interval', 30000)  # 30 сек по умолчанию
         self.session_start = time.time()
@@ -252,7 +255,7 @@ class MainEditor(QMainWindow):
 
     def _init_logging(self):
         """Настройка логирования"""
-        log_path = os.path.join(current_dir, 'markdown_editor.log')
+        log_path = os.path.join(current_dir, '.logs/markdown_editor.log')
         logging.basicConfig(
             filename=log_path, 
             level=logging.INFO,
@@ -675,7 +678,7 @@ class MainEditor(QMainWindow):
             self.save_settings()
             
             # Обновление заголовка окна
-            self.setWindowTitle(f"Zettelkasten Editor - {os.path.basename(d)}")
+            self.setWindowTitle(f"OneShot's Text Editor - {os.path.basename(d)}")
             
             # Обновление дерева файлов
             if hasattr(self, 'file_panel'):
@@ -1377,7 +1380,7 @@ class MainEditor(QMainWindow):
 
         # Синхронизируем тему со всеми открепёнными окнами
         try:
-            from multi_panel import DetachedEditorWindow
+            from gui_modules.multi_panel import DetachedEditorWindow
             DetachedEditorWindow.apply_theme_to_all(self.current_theme, qss)
         except Exception:
             pass
@@ -1706,10 +1709,13 @@ class MainEditor(QMainWindow):
 
     def load_settings(self):
         """Загрузка настроек"""
+        if not self.config_file.exists():
+            return {}
         try:
             with open(self.config_file, 'r', encoding='utf-8') as f:
                 return json.load(f)
-        except:
+        except Exception as e:
+            logging.warning(f"⚠ Не удалось загрузить настройки: {e}")
             return {}
 
     def save_settings(self):
@@ -1981,7 +1987,7 @@ class MainEditor(QMainWindow):
 
     def _read_log_file(self):
         """Чтение файла логов"""
-        log_file = os.path.join(current_dir, 'markdown_editor.log')
+        log_file = os.path.join(current_dir, '.logs/markdown_editor.log')
         encodings = ['utf-8', 'cp1251', 'latin-1']
         
         for encoding in encodings:
@@ -2000,7 +2006,7 @@ class MainEditor(QMainWindow):
     def clear_logs(self, dialog=None):
         """Очистка файла логов"""
         try:
-            with open('markdown_editor.log', 'w') as f:
+            with open('.logs/markdown_editor.log', 'w') as f:
                 f.write("")
             
             if dialog:

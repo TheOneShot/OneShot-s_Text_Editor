@@ -11,7 +11,7 @@ from collections.abc import Iterable
 
 # Импортируем Ribbon-панель
 try:
-    from toolbar import Panel
+    from gui_modules.toolbar import Panel
     RIBBON_AVAILABLE = True
 except ImportError:
     RIBBON_AVAILABLE = False
@@ -222,7 +222,7 @@ class GUIManager:
         self.main_window.editor_preview_splitter = QSplitter(Qt.Orientation.Horizontal)
         
         # Вкладки редактора — мультипанельный контейнер (split-view + tear-off)
-        from multi_panel import SplitEditorPanel
+        from gui_modules.multi_panel import SplitEditorPanel
         self.main_window.split_panel = SplitEditorPanel(self.main_window)
         self.main_window.tabs = self.main_window.split_panel.active_tabs
 
@@ -1710,7 +1710,7 @@ class GUIManager:
             return
         theme_name = getattr(mw, 'current_theme', 'dark')
         try:
-            from themes import THEMES
+            from gui_modules.themes import THEMES
             canvas.apply_theme(theme_name, THEMES)
         except Exception:
             pass

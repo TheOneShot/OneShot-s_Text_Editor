@@ -565,7 +565,7 @@ class FilePanel(QWidget):
             if self._chaos_timer.isActive():
                 self._chaos_timer.stop()
             try:
-                from toolbar import Panel
+                from gui_modules.toolbar import Panel
                 c = Panel.THEME_COLORS.get(theme_name, Panel.THEME_COLORS['dark'])
             except (ImportError, AttributeError):
                 c = {

@@ -1,11 +1,25 @@
 # CHANGELOG.md
 # major.minor.patch
 
+## [1.1.0] - 2026-03-25
+### Added
+- `.conf/` directory for the configuration file: `.markdown_editor_config.json`
+- `.logs/` directory for the log file: `markdown_editor.log`
+- `gui_modules/` directory for GUI-related modules: `file_explorer.py`, `gui.py`, `multi_panel.py`, `templates.py`, `themes.py`, `toolbar.py`
+- entry in `.gitignore`: `.markdown_editor_config.json`
+- `LICENSE.md` between versions `1.0.4.1` (`1.0.5`) and `1.0.6`
+### Changed
+- `main.py`: the configuration file is now created in the `.conf/` folder next to `main.py`, instead of the user’s home directory
+- `main.py`: the log file is now created in `.logs/` next to `main.py`
+- `main.py`: if the configuration file is missing, the directory is not opened and file scanning is not performed
+- `toolbar.py`: fixed theme bug for some default widgets — when no configuration file is present, it now defaults to `"dark"` instead of `"light"`
+- `floating_notes.py`: fixed smooth window appearance bug on Windows
+
 ## [1.0.6] - 2026-03-24
 ### Changed
 - floating_notes: positioning of the non-modal window
 - CHANGELOG.md and CHANGELOG_RU.md: version format (three digits: "major.minor.patch")
-- run_dubug.bat: now the script launches .venv instead of Python and pip from PATH, and also deactivates .venv
+- run_debug.bat: now the script launches `.venv` instead of Python and pip from PATH, and also deactivates `.venv`
 
 ### [1.0.5] - 2026-03-22
 ### Fixed

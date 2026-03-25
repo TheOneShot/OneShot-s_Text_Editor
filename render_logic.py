@@ -810,5 +810,5 @@ console.log('[render_logic] window.render зарегистрирована');
 
 def get_full_html_template():
     """Возвращает полный HTML шаблон со встроенной логикой рендера."""
-    from themes import HTML_TEMPLATE
+    from gui_modules.themes import HTML_TEMPLATE
     return HTML_TEMPLATE.replace("{render_logic_here}", RENDER_JS_LOGIC)

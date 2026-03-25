@@ -29,7 +29,7 @@ from PyQt6.QtGui import QIcon, QColor, QFont, QCursor, QPalette
 from PyQt6.QtWidgets import QGraphicsOpacityEffect
 
 try:
-    from themes import THEMES
+    from gui_modules.themes import THEMES
     THEMES_AVAILABLE = True
 except ImportError:
     THEMES_AVAILABLE = False
@@ -298,11 +298,19 @@ class FloatingNotesWidget(QWidget):
         self._load_state()
         self._apply_theme()
 
-        # Плавное появление
-        self._opacity_effect = QGraphicsOpacityEffect(self)
-        self._opacity_effect.setOpacity(1.0)
-        self.setGraphicsEffect(self._opacity_effect)
-        self._fade_anim = QPropertyAnimation(self._opacity_effect, b"opacity", self)
+        # Плавное появление.
+        # На Wayland виджет дочерний — QGraphicsOpacityEffect работает штатно.
+        # На Windows/X11 виджет — toplevel-окно: QGraphicsOpacityEffect там
+        # игнорируется; вместо него используем нативное свойство windowOpacity.
+        if _is_wayland():
+            self._opacity_effect = QGraphicsOpacityEffect(self)
+            self._opacity_effect.setOpacity(1.0)
+            self.setGraphicsEffect(self._opacity_effect)
+            self._fade_anim = QPropertyAnimation(self._opacity_effect, b"opacity", self)
+        else:
+            self._opacity_effect = None
+            self.setWindowOpacity(1.0)
+            self._fade_anim = QPropertyAnimation(self, b"windowOpacity", self)
         self._fade_anim.setDuration(160)
         
     def _setup_ui(self):
@@ -601,7 +609,10 @@ class FloatingNotesWidget(QWidget):
     
     def show(self):
         """Показать окно с плавным появлением"""
-        self._opacity_effect.setOpacity(0.0)
+        if _is_wayland():
+            self._opacity_effect.setOpacity(0.0)
+        else:
+            self.setWindowOpacity(0.0)
         super().show()
         self._fade_anim.setStartValue(0.0)
         self._fade_anim.setEndValue(1.0)

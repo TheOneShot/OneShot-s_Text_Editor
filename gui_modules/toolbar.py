@@ -809,7 +809,7 @@ class Panel(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.main_window = parent
-        self.current_theme = 'light'
+        self.current_theme = 'dark'
         self._last_chaos_colors = None
         self._all_ribbon_buttons: list[RibbonButton] = []
         self._all_groups: list[RibbonGroup] = []
@@ -1148,7 +1148,7 @@ class Panel(QWidget):
         self.theme_combo.setFixedHeight(20)
         self.theme_combo.setFixedWidth(100)
         self.theme_combo.addItems(list(self.THEME_COLORS.keys()))
-        self.theme_combo.setCurrentText("light")
+        self.theme_combo.setCurrentText("dark")
         self.theme_combo.currentTextChanged.connect(self._on_theme_changed)
         g1_lay.addRow(lbl("Тема:"), self.theme_combo)
 
@@ -1703,7 +1703,11 @@ class Panel(QWidget):
         s = self._settings
 
         # ── Тема (первой, чтобы сразу покрасить интерфейс) / Theme (first, to color interface immediately) ──
-        theme = s.value("theme", "light")
+        config_exists = (
+            hasattr(self.main_window, 'config_file') and
+            self.main_window.config_file.exists()
+        )
+        theme = s.value("theme", "dark") if config_exists else "dark"
         self.theme_combo.blockSignals(True)
         self.theme_combo.setCurrentText(theme)
         self.theme_combo.blockSignals(False)
