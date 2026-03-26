@@ -444,7 +444,7 @@ class FilePanel(QWidget):
             QMessageBox.warning(self, "Ошибка", f"Файл '{filename}' уже существует.")
             return
         try:
-            from modules.canvas import create_empty_canvas_json
+            from legacy.canvas import create_empty_canvas_json
             if create_empty_canvas_json(path):
                 self.refresh_tree()
                 # Переключаемся на режим холста и открываем файл

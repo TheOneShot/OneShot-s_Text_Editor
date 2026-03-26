@@ -5,7 +5,7 @@
 
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QScrollArea,
-    QWidget, QPushButton,
+    QWidget, QPushButton, QLabel, QCheckBox, QFrame,
 )
 from PyQt6.QtCore import Qt
 
@@ -40,9 +40,13 @@ class SettingsDialog(QDialog):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         container = QWidget()
-        main_layout = QVBoxLayout(container)
-        main_layout.setSpacing(0)
-        main_layout.addStretch()
+        self._main_layout = QVBoxLayout(container)
+        self._main_layout.setSpacing(0)
+
+        # ── Секция «Устаревшие возможности» ──────────────────────────
+        self._build_legacy_section()
+
+        self._main_layout.addStretch()
 
         scroll.setWidget(container)
 
@@ -65,6 +69,70 @@ class SettingsDialog(QDialog):
             final_layout.addLayout(btn_row)
 
     # ─────────────────────────────────────────────────────────────────
+    # Секция Legacy
+    # ─────────────────────────────────────────────────────────────────
+
+    def _build_legacy_section(self):
+        """Строит секцию «Устаревшие возможности» с флажком Canvas."""
+        # Разделитель
+        line = QFrame()
+        line.setFrameShape(QFrame.Shape.HLine)
+        line.setFrameShadow(QFrame.Shadow.Sunken)
+        self._main_layout.addWidget(line)
+
+        # Контейнер секции
+        section = QWidget()
+        vbox = QVBoxLayout(section)
+        vbox.setContentsMargins(12, 10, 12, 10)
+        vbox.setSpacing(6)
+
+        # Заголовок
+        title = QLabel("🗄️  Устаревшие возможности (Legacy)")
+        title.setStyleSheet("font-weight: bold; font-size: 13px;")
+        vbox.addWidget(title)
+
+        # Пояснение
+        hint = QLabel(
+            "Функции ниже находятся в режиме легаси и по умолчанию отключены.\n"
+            "Изменения вступают в силу после перезапуска приложения."
+        )
+        hint.setWordWrap(True)
+        hint.setStyleSheet("color: #888; font-size: 11px;")
+        vbox.addWidget(hint)
+
+        # Флажок Canvas
+        mw = self.main_window
+        current_val = mw.settings.get('canvas_legacy_enabled', False) if mw else False
+        self._cb_canvas = QCheckBox("Включить Бесконечный Холст (Canvas)")
+        self._cb_canvas.setChecked(current_val)
+        self._cb_canvas.setToolTip(
+            "Включает модуль Canvas из каталога legacy/.\n"
+            "Требует перезапуска приложения."
+        )
+        self._cb_canvas.stateChanged.connect(self._on_canvas_legacy_toggled)
+        vbox.addWidget(self._cb_canvas)
+
+        self._main_layout.addWidget(section)
+
+    def _on_canvas_legacy_toggled(self, state: int):
+        """Сохраняет флаг canvas_legacy_enabled в настройках."""
+        mw = self.main_window
+        if not mw:
+            return
+        enabled = bool(state)
+        mw.settings['canvas_legacy_enabled'] = enabled
+        if hasattr(mw, 'save_settings'):
+            mw.save_settings()
+        msg = (
+            "✅ Canvas (legacy) будет включён после перезапуска."
+            if enabled else
+            "🚫 Canvas (legacy) будет отключён после перезапуска."
+        )
+        if hasattr(mw, 'status') and mw.status:
+            mw.status.showMessage(msg, 5000)
+        print(msg)
+
+    # ─────────────────────────────────────────────────────────────────
     # Внутренние методы
     # ─────────────────────────────────────────────────────────────────
 
@@ -79,8 +147,15 @@ class SettingsDialog(QDialog):
 
     def set_settings(self, settings: dict):
         """Внешняя загрузка настроек (вызывается из main.py)."""
-        pass
+        val = settings.get('canvas_legacy_enabled')
+        if val is not None and hasattr(self, '_cb_canvas'):
+            self._cb_canvas.blockSignals(True)
+            self._cb_canvas.setChecked(bool(val))
+            self._cb_canvas.blockSignals(False)
 
     def get_settings(self) -> dict:
         """Возвращает настройки из диалога."""
-        return {}
+        result = {}
+        if hasattr(self, '_cb_canvas'):
+            result['canvas_legacy_enabled'] = self._cb_canvas.isChecked()
+        return result

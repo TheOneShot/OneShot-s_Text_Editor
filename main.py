@@ -2812,10 +2812,10 @@ class MainEditor(QMainWindow):
         except Exception as e:
             logging.error(f"✗ Ошибка сохранения настроек при закрытии: {e}")
 
-        # Сохраняем сессию холста (открытые вкладки)
+        # Сохраняем сессию холста (открытые вкладки) — только если легаси включён
         try:
             canvas = getattr(self, 'canvas_widget', None)
-            if canvas and hasattr(canvas, 'save_session'):
+            if canvas and getattr(self, '_canvas_legacy_enabled', False) and hasattr(canvas, 'save_session'):
                 canvas.save_session()
                 logging.info("✓ Сессия холста сохранена")
         except Exception as e:
@@ -2849,18 +2849,18 @@ def count_total():
     files_to_check = [
         'main.py',
         'render_logic.py',
-        'templates.py',
-        'themes.py',
-        'gui.py',
-        'toolbar.py',
-        'multi_panel.py',
-        'file_explorer.py',
+        'gui_modules/templates.py',
+        'gui_modules/themes.py',
+        'gui_modules/gui.py',
+        'gui_modules/toolbar.py',
+        'gui_modules/multi_panel.py',
+        'gui_modules/file_explorer.py',
         'modules/advanced_editor.py',
         'modules/html_editor.py',
         'modules/backlinks.py',
         'modules/timeline_editor.py',
         'modules/timeline_logic.py',
-        'modules/canvas.py',
+        'legacy/canvas.py',
         'modules/floating_notes.py',
         'modules/help_dialog.py',
         'modules/settings.py',

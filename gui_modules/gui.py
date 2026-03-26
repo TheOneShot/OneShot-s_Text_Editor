@@ -310,18 +310,29 @@ class GUIManager:
         self.main_window.editor_preview_splitter.setStretchFactor(0, 1)
         self.main_window.editor_preview_splitter.setStretchFactor(1, 1)
 
-        # === CANVAS WIDGET ===
-        try:
-            from modules.canvas import CanvasWidget
-            self.canvas_widget = CanvasWidget(self.main_window)
-            self.canvas_widget.restore_session()
-            CANVAS_AVAILABLE = True
-        except Exception as _ce:
-            print(f"⚠ Canvas module not available: {_ce}")
-            self.canvas_widget = QWidget()  # fallback placeholder
+        # === CANVAS WIDGET (LEGACY) ===
+        # Canvas находится в режиме легаси и по умолчанию отключён.
+        # Включить можно через флажок «Включить Canvas (устаревший)» в панели настроек.
+        _canvas_legacy_enabled = self.main_window.settings.get('canvas_legacy_enabled', False)
+        if _canvas_legacy_enabled:
+            try:
+                from legacy.canvas import CanvasWidget
+                self.canvas_widget = CanvasWidget(self.main_window)
+                self.canvas_widget.restore_session()
+                CANVAS_AVAILABLE = True
+                print("✓ Canvas (legacy) загружен и активен")
+            except Exception as _ce:
+                print(f"⚠ Canvas (legacy) module not available: {_ce}")
+                self.canvas_widget = QWidget()  # fallback placeholder
+                CANVAS_AVAILABLE = False
+        else:
+            # Холст в гибернации: модуль не импортируется, виджет не создаётся
+            self.canvas_widget = QWidget()  # нейтральный placeholder
             CANVAS_AVAILABLE = False
+            print("ℹ Canvas (legacy) отключён. Включите в настройках при необходимости.")
         self.main_window.canvas_widget = self.canvas_widget
         self.main_window._canvas_available = CANVAS_AVAILABLE
+        self.main_window._canvas_legacy_enabled = _canvas_legacy_enabled
 
         # === RIGHT PANEL STACK (editor | canvas | settings) ===
         from PyQt6.QtWidgets import QStackedWidget as _SW
@@ -811,9 +822,15 @@ class GUIManager:
     def _restore_app_mode(self):
         """Восстанавливает последний режим (редактор / холст) из настроек."""
         mode = self.main_window.settings.get('app_mode', 'editor')
-        if mode == 'canvas' and getattr(self.main_window, '_canvas_available', False):
-            self._on_activity_click('canvas')
-            print("✓ Режим холста восстановлен")
+        # Canvas — легаси: восстанавливаем только если флаг явно включён
+        if mode == 'canvas':
+            if (getattr(self.main_window, '_canvas_legacy_enabled', False)
+                    and getattr(self.main_window, '_canvas_available', False)):
+                self._on_activity_click('canvas')
+                print("✓ Режим холста восстановлен (legacy)")
+            else:
+                # Canvas в гибернации — тихо падаем на редактор
+                print("ℹ Canvas (legacy) отключён — восстановлен режим редактора")
 
     def _restore_status_bar_position(self):
         """Восстанавливает положение и выравнивание контента статус бара из настроек"""
@@ -1507,19 +1524,23 @@ class GUIManager:
         layout = QVBoxLayout(bar)
         layout.setContentsMargins(4, 8, 4, 8)
         layout.setSpacing(4)
-        layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+
 
         # ── Кнопки режимов ──────────────────────────────────────────────
         self._ab_editor_btn = self._make_activity_button("📝", "Текстовый редактор", checked=True)
-        self._ab_canvas_btn = self._make_activity_button("🎨", "Бесконечный Холст")
-
         self._ab_editor_btn.clicked.connect(lambda: self._on_activity_click("editor"))
-        self._ab_canvas_btn.clicked.connect(lambda: self._on_activity_click("canvas"))
-
         layout.addWidget(self._ab_editor_btn)
-        layout.addWidget(self._ab_canvas_btn)
-        layout.addStretch()
 
+        # Кнопка Canvas добавляется только если legacy включён
+        _canvas_legacy_on = self.main_window.settings.get('canvas_legacy_enabled', False)
+        if _canvas_legacy_on:
+            self._ab_canvas_btn = self._make_activity_button("🎨", "Бесконечный Холст")
+            self._ab_canvas_btn.clicked.connect(lambda: self._on_activity_click("canvas"))
+            layout.addWidget(self._ab_canvas_btn)
+        else:
+            self._ab_canvas_btn = None
+
+        layout.addStretch()  # толкает заметки и настройки вниз
         # ── Кнопка для быстрых заметок (плавающее окно) ───────────────
         try:
             from modules.floating_notes import NotesActivityButton
@@ -1587,7 +1608,8 @@ class GUIManager:
 
         if mode == "editor":
             self._ab_editor_btn.setChecked(True)
-            self._ab_canvas_btn.setChecked(False)
+            if self._ab_canvas_btn:
+                self._ab_canvas_btn.setChecked(False)
             if stack:
                 stack.setCurrentIndex(0)
             # Показываем тулбар
@@ -1610,13 +1632,24 @@ class GUIManager:
                     mw.save_settings()
 
         elif mode == "canvas":
+            # Легаси-проверка: если флаг не включён, canvas полностью заморожен
+            if not getattr(mw, '_canvas_legacy_enabled', False):
+                if hasattr(mw, 'status') and mw.status:
+                    mw.status.showMessage(
+                        "🎨 Canvas отключён (устаревший режим). Включите в ⚙️ Настройках.", 4000
+                    )
+                if self._ab_canvas_btn:
+                    self._ab_canvas_btn.setChecked(False)
+                return
             if not getattr(mw, '_canvas_available', False):
                 if hasattr(mw, 'status') and mw.status:
                     mw.status.showMessage("⚠ Canvas модуль недоступен", 3000)
-                self._ab_canvas_btn.setChecked(False)
+                if self._ab_canvas_btn:
+                    self._ab_canvas_btn.setChecked(False)
                 self._ab_editor_btn.setChecked(True)
                 return
-            self._ab_canvas_btn.setChecked(True)
+            if self._ab_canvas_btn:
+                self._ab_canvas_btn.setChecked(True)
             self._ab_editor_btn.setChecked(False)
             if stack:
                 stack.setCurrentIndex(1)
@@ -1652,7 +1685,8 @@ class GUIManager:
             mw._prev_app_mode = getattr(mw, 'settings', {}).get('app_mode', 'editor')
             self._ab_settings_btn.setChecked(True)
             self._ab_editor_btn.setChecked(False)
-            self._ab_canvas_btn.setChecked(False)
+            if self._ab_canvas_btn:
+                self._ab_canvas_btn.setChecked(False)
             # Лениво создаём панель настроек
             if isinstance(self._settings_panel_placeholder, QWidget) and \
                     not getattr(self, '_settings_panel_built', False):
