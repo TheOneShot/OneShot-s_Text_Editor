@@ -8,7 +8,7 @@ import json
 # Импортируем шаблон рендера — с фоллбэком если модуль недоступен
 # Import render template — with fallback if module is unavailable
 try:
-    from render_logic import get_full_html_template
+    from src.core.render import get_full_html_template
 except ImportError:
     def get_full_html_template():
         return "<html><body><div id='content'></div></body></html>"

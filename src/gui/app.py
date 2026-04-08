@@ -11,7 +11,7 @@ from collections.abc import Iterable
 
 # Импортируем Ribbon-панель
 try:
-    from gui_modules.toolbar import Panel
+    from src.gui.toolbar import Panel
     RIBBON_AVAILABLE = True
 except ImportError:
     RIBBON_AVAILABLE = False
@@ -19,7 +19,7 @@ except ImportError:
 
 # Импортируем диалоги доп. инструментов
 try:
-    from modules.advanced_editor import (
+    from src.core.editor.advanced import (
         ExtraRandomCharsDialog,
         ExtraColorizeDialog,
         ExtraMixCharsDialog,
@@ -213,7 +213,7 @@ class GUIManager:
         self.main_window.main_splitter = QSplitter(Qt.Orientation.Horizontal)
         
         # Панель файлов
-        from main import FilePanel
+        from src.gui.panels.file_explorer import FilePanel
         self.main_window.file_panel = FilePanel(self.main_window)
         self.main_window.file_tree = self.main_window.file_panel.file_tree
         self.main_window.recent_list = self.main_window.file_panel.recent_list
@@ -222,7 +222,7 @@ class GUIManager:
         self.main_window.editor_preview_splitter = QSplitter(Qt.Orientation.Horizontal)
         
         # Вкладки редактора — мультипанельный контейнер (split-view + tear-off)
-        from gui_modules.multi_panel import SplitEditorPanel
+        from src.gui.panels.multi_panel import SplitEditorPanel
         self.main_window.split_panel = SplitEditorPanel(self.main_window)
         self.main_window.tabs = self.main_window.split_panel.active_tabs
 
@@ -286,7 +286,7 @@ class GUIManager:
         preview_layout.addLayout(p_tools)
 
         self.main_window.preview = QWebEngineView()
-        from main import FilteredWebPage
+        from src.app import FilteredWebPage
         self.main_window.preview.setPage(FilteredWebPage(self.main_window.preview))
         s = self.main_window.preview.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
@@ -1543,7 +1543,7 @@ class GUIManager:
         layout.addStretch()  # толкает заметки и настройки вниз
         # ── Кнопка для быстрых заметок (плавающее окно) ───────────────
         try:
-            from modules.floating_notes import NotesActivityButton
+            from src.gui.dialogs.floating_notes import NotesActivityButton
             notes_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'notes')
             self._notes_btn = NotesActivityButton(self.main_window, notes_folder)
             # Применяем стиль активити-кнопки
@@ -1704,7 +1704,7 @@ class GUIManager:
     def _build_settings_panel(self):
         """Лениво строит панель настроек и подменяет placeholder в _right_stack."""
         try:
-            from modules.settings import SettingsDialog
+            from src.core.settings import SettingsDialog
             panel = SettingsDialog(self.main_window, embedded=True)
         except Exception:
             # Fallback — простая заглушка
@@ -1744,7 +1744,7 @@ class GUIManager:
             return
         theme_name = getattr(mw, 'current_theme', 'dark')
         try:
-            from gui_modules.themes import THEMES
+            from src.gui.themes import THEMES
             canvas.apply_theme(theme_name, THEMES)
         except Exception:
             pass

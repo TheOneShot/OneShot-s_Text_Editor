@@ -2,7 +2,7 @@
 Модуль HelpDialog - продвинутый диалог справки с вкладками, поиском и навигацией
 """
 
-from gui_modules.templates import (
+from src.gui.templates import (
     HELP_OVERVIEW_HTML,
     HELP_MARKDOWN_HTML,
     HELP_SPECIAL_HTML,

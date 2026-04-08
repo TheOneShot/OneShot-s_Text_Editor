@@ -31,7 +31,7 @@ _DETACH_THRESHOLD_Y = 40
 # Импортируем из themes.py чтобы не дублировать. Если themes недоступен —
 # используем встроенный fallback-словарь.
 try:
-    from gui_modules.themes import PANEL_ACTIVE_COLORS  # type: ignore[import]
+    from src.gui.themes import PANEL_ACTIVE_COLORS  # type: ignore[import]
 except (ImportError, AttributeError):
     PANEL_ACTIVE_COLORS: dict[str, str] = {
         "dark":           "#007acc",
@@ -457,7 +457,7 @@ class DetachedEditorWindow(QMainWindow):
     def _apply_theme(self, theme_name: str):
         """Применяет тему к окну и его SplitEditorPanel."""
         try:
-            from gui_modules.themes import THEMES
+            from src.gui.themes import THEMES
             qss = THEMES.get(theme_name, "")
             if self.main_window:
                 custom = getattr(self.main_window, "settings", {}).get("custom_css", "")

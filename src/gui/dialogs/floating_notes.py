@@ -29,7 +29,7 @@ from PyQt6.QtGui import QIcon, QColor, QFont, QCursor, QPalette
 from PyQt6.QtWidgets import QGraphicsOpacityEffect
 
 try:
-    from gui_modules.themes import THEMES
+    from src.gui.themes import THEMES
     THEMES_AVAILABLE = True
 except ImportError:
     THEMES_AVAILABLE = False

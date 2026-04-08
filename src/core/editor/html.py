@@ -594,7 +594,7 @@ def create_html_editor_ribbon_button(
                                          theme_getter=lambda: self.settings.get('theme','dark'))
     """
     try:
-        from gui_modules.toolbar import RibbonButton
+        from src.gui.toolbar import RibbonButton
     except ImportError:
         # Fallback: обычная кнопка
         RibbonButton = QPushButton

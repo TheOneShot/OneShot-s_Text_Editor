@@ -1,6 +1,29 @@
 # CHANGELOG.md
 > мажор.минор.патч
 
+## [1.2.0] - 2026-04-08
+### Added
+- `src/` modular architecture with clear separation of concerns
+- `src/core/` directory for pure business logic (no GUI dependencies)
+- `src/gui/` directory with organized UI components (panels/, dialogs/, themes/)
+- enhanced startup statistics output with emoji and Unicode formatting
+- architecture diagram visualization in startup message
+- module status checklist in the startup output
+- detailed per-file statistics in startup diagnostics
+### Changed
+- restructured project from flat layout to modular `src/` architecture
+- `config/` and `logs/` directories now visible (renamed from `.conf/`, `.logs/`)
+- `gui_modules/` → `src/gui/` with panels/, dialogs/ subdirectories
+- `modules/` → `src/core/` with editor/, timeline/ subdirectories
+- `render_logic.py` → `src/core/render.py`
+- `main.py` → `src/app.py` (logic) + wrapper `main.py` (entry point)
+- all 23+ Python files updated with new import paths
+- logging path initialization to work with new `logs/` directory location
+### Fixed
+- import statements throughout codebase for new directory structure
+- file path resolution for logs directory from project root
+- startup statistics function to scan actual file locations
+
 ## [1.1.2] - 2026-03-26
 ### Added
 - `legacy/` directory

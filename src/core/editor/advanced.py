@@ -140,9 +140,9 @@ _CHANGE_INDICATOR_DEFAULT = ('#E5A050', '#4EC94E')
 
 # Импорт тем и шаблонов
 try:
-    from gui_modules.themes import THEMES, SELECTION_COLORS
-    from gui_modules.templates import HELP_HTML, MERMAID_HELP_HTML, LATEX_HELP_HTML
-    from render_logic import get_full_html_template
+    from src.gui.themes import THEMES, SELECTION_COLORS
+    from src.gui.templates import HELP_HTML, MERMAID_HELP_HTML, LATEX_HELP_HTML
+    from src.core.render import get_full_html_template
     print("✓ Темы и шаблоны загружены успешно")
 except ImportError as e:
     print(f"⚠ Ошибка импорта тем/шаблонов: {e}")
@@ -174,7 +174,7 @@ except ImportError:
     PANDOC_AVAILABLE = False
     
 try:
-    from modules.timeline_editor import TimelineEditorDialog
+    from src.core.timeline.editor import TimelineEditorDialog
     TIMELINE_AVAILABLE = True
 except ImportError as e:
     TIMELINE_AVAILABLE = False
@@ -189,7 +189,7 @@ except ImportError as e:
     print(f"⚠ HTML editor not available: {e}")
     
 try:
-    from modules.backlinks import BacklinkDatabase, BacklinkPanel
+    from src.core.backlinks import BacklinkDatabase, BacklinkPanel
     BACKLINKS_AVAILABLE = True
 except ImportError as e:
     BACKLINKS_AVAILABLE = False
